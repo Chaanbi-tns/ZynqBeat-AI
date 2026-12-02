@@ -32,8 +32,8 @@ This module documents the dataset exploration, signal/beat inspection, and model
 
 | 🟩 Path | 🟦 Role in Project | 🟨 Notes |
 |---|---|---|
-| `C:\Users\user\Desktop\Projects\ecg_fpga\data\mitdb` | Local MITDB dataset files from PhysioNet | Exclude large raw data from Git via `.gitignore` if needed |
-| `<exploration_and_train_script.py>` | Loads MITDB data, generates exploration/evaluation plots, and trains the 1D-CNN | Confirm exact filename in your repository |
+| `\data\mitdb` | Local MITDB dataset files from PhysioNet | Exclude large raw data from Git via `.gitignore` if needed |
+| `Cell 8 to 11 from "ecg_train_cnn1D.ipynb"` | Loads MITDB data, generates exploration/evaluation plots, and trains the 1D-CNN | Confirm exact filename in your repository |
 | `figures/` | Stores generated PNG figures for dataset, beat, and evaluation inspection | Contains the 7 PNG files captured from your run |
 
 ---
