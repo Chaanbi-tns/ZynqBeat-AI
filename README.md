@@ -1,93 +1,80 @@
-# Classification de battements ECG : CNN 1D + intervalles R-R sur Zybo Z7-10 (Vitis HLS + PYNQ)
+# 🩺🟦 [MIT-BIH Arrhythmia Database (MITDB) — ECG Exploration & Visualization] 🟩🟨
 
-**Entrée de l'IP : 184 octets par battement** = 180 échantillons (int8) + 4 rapports R-R (pre/rec, post/rec, loc/rec, pre/loc), déjà convertis dans le domaine des activations par `quantize.py` (`pynq/test_vectors.npz` les contient ; `FEAT_FRAC` dans `hls/weights.h`). Pour un battement réel : feature_int = clip(round(ratio × 2^FEAT_FRAC), 0, 127).
+[![Dataset](https://img.shields.io/badge/Dataset-MIT--BIH%20(PhysioNet)-1565C0?style=for-the-badge)]()
+[![Domain](https://img.shields.io/badge/Signal-1D%20ECG%20Arrhythmia-2E7D32?style=for-the-badge)]()
+[![Stage](https://img.shields.io/badge/Stage-Exploration%20%26%20Evaluation-F9A825?style=for-the-badge&logoColor=black)]()
+[![Status](https://img.shields.io/badge/Scope-Model%20%26%20Data%20Viz-00A86B?style=for-the-badge)]()
 
-> Prototype d'étude. Ce n'est pas un dispositif médical.
+> 🟦 **Summary:** Exploration, visualization, and evaluation figures for the **MIT-BIH Arrhythmia Database (MITDB)** on **PhysioNet**, covering AAMI beat waveforms, R-R interval distributions, dataset split balance, training curves, and per-class classification metrics ahead of **1D-CNN** **INT8** quantization and **Vitis HLS / Vivado** FPGA hardware acceleration. *(Academic/study prototype — not a medical device.)*
 
-## Contenu
-| Dossier / fichier | Rôle |
-|---|---|
-| `python/` | données, entraînement (NumPy pur), quantification, vérification |
-| `hls/` | IP `ecg_cnn` (C++), testbench, script Tcl |
-| `vivado/` | script du block design, fichiers de carte Digilent |
-| `pynq/` | pilote, comparaison ARM / FPGA, notebook |
-| `*.bat` | les étapes sous Windows, dans l'ordre |
+---
 
-**Important :** `hls/weights.h`, `hls/tb_data.h` et `pynq/test_vectors.npz` livrés viennent de **données synthétiques**.
-Ils servent à tester la chaîne. L'étape 2 les remplace par ceux de MIT-BIH.
+## 🧭 Table of Contents
+- [🟦 1. Role, Objectives & Repository Layout](#-1-role-objectives--repository-layout)
+- [🟩 2. MIT-BIH Arrhythmia Database (MITDB) Overview](#-2-mit-bih-arrhythmia-database-mitdb-overview)
+- [🟨 3. Data Pipeline & Visualization Workflow](#-3-data-pipeline--visualization-workflow)
+- [🟦 4. Tools, Setup & Execution](#-4-tools-setup--execution)
+- [🟦🟩🟨 5. Visualizations & Figures (`figures/`)](#-5-visualizations--figures-figures)
 
-## Environnement
-| Où | Il faut |
-|---|---|
-| PC Windows | Python 3.10 ou plus (avec le lanceur `py`), Vivado et Vitis HLS 2025 avec le support Zynq-7000 |
-| Carte | image PYNQ qui démarre, `g++`, accès Jupyter ou SSH |
+---
 
-Placez le projet dans un chemin court sans espaces ni accents, par exemple `C:\ecg_fpga` (limite de longueur des chemins Windows).
+## 🟦 1. Role, Objectives & Repository Layout
 
-## Étapes
+This module documents the dataset exploration, signal/beat inspection, and model evaluation artifacts prepared in VS Code before moving to **INT8** quantization and **Vitis HLS / Vivado** implementation.
 
-### 0. Si le PC de travail est hors ligne
-Sur un PC connecté (même Windows, même version de Python), lancez `0_telecharger_pour_hors_ligne.bat`.
-Il télécharge les paquets (`wheels/`) et la base MIT-BIH (`data/mitdb/`). Copiez le dossier sur l'autre PC.
-On peut aussi télécharger la base à la main sur <https://physionet.org/content/mitdb/1.0.0/> et la décompresser dans `data/mitdb/`.
+### 🎯 Core Objectives
+* Inspect **MITDB** ECG beat morphologies across AAMI categories (`N`, `S`, `V`, `F`, `Q`) and analyze R-R interval behavior per class.
+* Visualize train/test class balance and highlight dataset skew before tuning model training or hardware export.
+* Track training dynamics and per-class evaluation metrics (`Se`, `PPV`, `F1-score`, and confusion matrix) in a structured `figures/` directory.
 
-### 1. Installer Python
-`1_installer_python.bat`
+### 📁 Workspace & Figures Structure
+> *Replace placeholder script/folder names below with the exact filenames in your VS Code workspace.*
 
-### 2. Entraîner et quantifier
-`2_entrainer.bat`. Notez les deux matrices de confusion (flottant et int8).
-Test rapide sans la base :
-```
-python python/check_gradients.py
-python python/prepare_data.py --synthetic
-python python/train.py --epochs 6
-python python/quantize.py
-```
-Pour les classes rares, essayez `python python/train.py --weight-power 0.7 --epochs 25`, puis relancez la quantification.
-Choisissez les réglages sur une partie de DS1 mise de côté, pas sur le test DS2.
-
-### 3. Synthèse HLS
-Ouvrez une invite de commandes, exécutez le `settings64.bat` de Vitis (dans son dossier d'installation), puis `3_synthese_hls.bat`.
-- La *C simulation* doit afficher `0 scores differents : OK`.
-- Rapport : cherchez `csynth.rpt` sous `build/hls_ecg/sol1/syn/report/`. Relevez **II**, latence, DSP, LUT, BRAM.
-- Sans script : créez un composant HLS dans l'interface, ajoutez les mêmes fichiers, top `ecg_cnn`, pièce `xc7z010clg400-1`, 10 ns,
-  flot *Vivado IP*, adresses `m_axi` sur 32 bits. Il faudra alors adapter `ipdir` dans `vivado/build_bd.tcl`.
-
-### 4. Bitstream
-Même principe avec le `settings64.bat` de Vivado, puis `4_bitstream_vivado.bat`.
-Le script s'arrête sur une erreur d'implémentation. Vérifiez aussi **WNS >= 0** (`build/timing.rpt`).
-
-### 5. Sur la carte
-Copiez le **contenu** de `build/carte/` dans un dossier de la carte, par exemple `/home/xilinx/jupyter_notebooks/ecg/`
-(partage réseau ou `scp -r build/carte/* xilinx@IP_CARTE:/home/xilinx/jupyter_notebooks/ecg/`, le dossier devant exister).
-Ouvrez `ecg_demo.ipynb` dans Jupyter et exécutez les cellules. La première cellule compile le code pour l’ARM.
-
-Critère de réussite : `Battements différents de la référence : 0 (OK)`.
-
-## Dépannage
-| Problème | Piste |
-|---|---|
-| Synthèse qui manque de mémoire | fermer les autres applications ; augmenter le fichier d'échange Windows (Paramètres système avancés > Performances > Mémoire virtuelle) ; ne pas lancer `cosim_design` |
-| Trop de LUT ou DSP, ou timing raté | dans `hls/cnn_ecg.h`, mettre `CONV2_II` à 2, puis refaire 3 et 4 |
-| Vivado manque de mémoire | remplacer `-jobs 2` par `-jobs 1` |
-| Carte Zybo introuvable | vérifier `vivado/board_files/zybo-z7-10/` |
-| `ap_start` sans fin | vérifier que `.bit` et `.hwh` viennent de la même compilation |
-| Scores différents sur la carte | `weights.h`, `test_vectors.npz` et le bitstream doivent venir de la même exécution de `quantize.py` |
-
-## Tableau à remplir pour le rapport
-| Mesure | Source | Valeur |
+| 🟩 Path | 🟦 Role in Project | 🟨 Notes |
 |---|---|---|
-| Exactitude et F1 par classe (flottant, int8) | `quantize.py` | |
-| Latence et II de l'IP | rapport HLS | |
-| DSP / LUT / FF / BRAM | `build/utilisation.rpt` | |
-| WNS | `build/timing.rpt` | |
-| Puissance estimée | `build/puissance.rpt` | |
-| us/battement FPGA et ARM par taille de lot | `run_on_board.py` | |
+| `<data_dir/>` | Local MITDB dataset files from PhysioNet | Exclude large raw data from Git via `.gitignore` if needed |
+| `<exploration_and_train_script.py>` | Loads MITDB data, generates exploration/evaluation plots, and trains the 1D-CNN | Confirm exact filename in your repository |
+| `figures/` | Stores generated PNG figures for dataset, beat, and evaluation inspection | Contains the 7 PNG files captured from your run |
 
-La puissance de `puissance.rpt` est une estimation de l'outil pour la puce, pas une mesure de la carte.
+---
 
-## Pistes d'amélioration
-- `#pragma HLS DATAFLOW` pour enchaîner les couches en pipeline.
-- Ajouter les intervalles R-R en entrée pour mieux reconnaître la classe S.
+## 🟩 2. MIT-BIH Arrhythmia Database (MITDB) Overview
 
-Fichiers de carte : dépôt `Digilent/vivado-boards` sur GitHub.
+The **MIT-BIH Arrhythmia Database (MITDB)** on **PhysioNet** is a standard benchmark for ECG arrhythmia analysis and beat classification.
+
+### 📋 Dataset & Class Summary
+
+| 🟨 Aspect | 🟦 Details | 🟩 Relevance to This Project |
+|---|---|---|
+| **Source** | PhysioNet — MIT-BIH Arrhythmia Database (`mitdb`) | Benchmark ECG dataset for 1D-CNN arrhythmia classification |
+| **Beat Categories** | `N`, `S`, `V`, `F`, `Q` (AAMI beat grouping) | Captures normal beats alongside ectopic, fusion, and unknown beats |
+| **Class Distribution** | Strongly skewed toward `N` over minority classes (`S`, `F`, `Q`) | Drives the gap between global accuracy and minority-class `Se` / `F1` |
+
+---
+
+## 🟨 3. Data Pipeline & Visualization Workflow
+
+1. **Retrieval & Loading:** Retrieve **MITDB** records/annotations from **PhysioNet** and load signal segments and class labels in Python.
+2. **Feature & Beat Inspection:** Inspect segmented beat shapes per AAMI class and examine R-R interval distributions across classes.
+3. **Dataset & Training Diagnostics:** Compare class counts across splits, monitor training loss/validation accuracy curves, and evaluate per-class metrics and confusion matrices.
+
+---
+
+## 🟦 4. Tools, Setup & Execution
+
+### 🛠️ Stack & Environment
+* **Editor & Workflow:** VS Code with `Git` and `GitHub` for version control.
+* **Language & Libraries:** `Python` with your project's data, signal/plotting, and deep learning packages (update exact package list from your script/environment).
+
+### ⚙️ Setup & Run Commands
+> *Replace `<script_name.py>` and `<requirements.txt>` with the exact files in your repository.*
+
+```bash
+# 1. Go to project folder
+cd <path/to/your/project>
+
+# 2. Install dependencies (update to match your environment)
+pip install -r <requirements.txt>
+
+# 3. Run your script to generate figures and metrics
+python <script_name.py>
