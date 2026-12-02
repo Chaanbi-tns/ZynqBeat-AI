@@ -94,7 +94,7 @@ The **MIT-BIH Arrhythmia Database (MITDB)** on **PhysioNet** is a standard bench
 ![Floating-Point vs INT8 FPGA F1 per Class](figures/F1%20per%20classs.png)
 
 * **Floating-Point vs. INT8 (FPGA) F1-Score (`F1 per classs.png`):** Compares per-class F1-scores between the floating-point baseline (`Flottant`) and the quantized `INT8 (FPGA)` model. The nearly identical bars demonstrate that 8-bit quantization preserves classification accuracy with minimal degradation prior to hardware deployment.
-
+![Floating-Point vs INT8 FPGA F1 per Class](figures/Accuracy.png)
 ## 🟦 5. Tools, Setup & Execution
 
 ### 🛠️ Stack & Environment
