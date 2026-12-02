@@ -1,0 +1,5 @@
+cd C:\ecg_fpga
+git status
+git add .
+git commit -m "CNN 1D ECG avec intervalles R-R, notebook d'entrainement, quantification int8"
+git push
