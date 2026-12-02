@@ -26,6 +26,7 @@ This module documents the dataset exploration, signal/beat inspection, and model
 * Inspect **MITDB** ECG beat morphologies across AAMI categories (`N`, `S`, `V`, `F`, `Q`) and analyze R-R interval behavior per class.
 * Visualize train/test class balance and highlight dataset skew before tuning model training or hardware export.
 * Track training dynamics and per-class evaluation metrics (`Se`, `PPV`, `F1-score`, and confusion matrix) in a structured `figures/` directory.
+* Implementation, quantization of int8, then deployment on FPGA of the CNN1D model
 
 ### 📁 Workspace & Figures Structure
 > *Replace placeholder script/folder names below with the exact filenames in your VS Code workspace.*
