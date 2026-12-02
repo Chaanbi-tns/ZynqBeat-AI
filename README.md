@@ -59,8 +59,43 @@ The **MIT-BIH Arrhythmia Database (MITDB)** on **PhysioNet** is a standard bench
 3. **Dataset & Training Diagnostics:** Compare class counts across splits, monitor training loss/validation accuracy curves, and evaluate per-class metrics and confusion matrices.
 
 ---
+## 🟨 4.  Results and Visualizations
 
-## 🟦 4. Tools, Setup & Execution
+### Dataset & Beat Morphology Analysis
+
+![AAMI Beat Classes](assets/AAMI_Classes.png)
+
+* **AAMI Beat Classes (`AAMI_Classes.png`):** Displays representative heartbeat waveforms across the five AAMI classes (`N`, `S`, `V`, `F`, `Q`), highlighting morphological differences in QRS complexes and rhythm variations that guide feature extraction.
+
+![Dataset Distribution](assets/Dataset.png)
+
+* **Dataset Class Distribution (`Dataset.png`):** Compares the number of beats per class (on a logarithmic scale) between the training and test splits (`Entraînement` / `Test`). It clearly illustrates severe class imbalance, dominated by normal beats (`N`) while minority classes (`S`, `F`, and especially `Q`) have far fewer samples.
+
+![R-R Interval Report per Class](assets/R-R%20report%20per%20class.png)
+
+* **R-R Interval Features per Class (`R-R report per class.png`):** Shows boxplots of normalized R-R interval descriptors (`preRR`, `postRR`, `locRR`, `avgRR`) across each beat class, capturing temporal pacing and premature beat patterns complementary to waveform morphology.
+
+---
+
+### Training Dynamics & Classification Performance
+
+![Training Metrics](assets/metrics.png)
+
+* **Training and Validation Curves (`metrics.png`):** Tracks training vs. validation loss and validation accuracy over epochs, indicating fast convergence on the training set while highlighting validation fluctuations and checkpoint selection (`Époque` ~7) to mitigate overfitting.
+
+![Confusion Matrix](assets/confusion%20matrix.png)
+
+* **Confusion Matrix (`confusion matrix.png`):** Compares true vs. predicted beat classes (`N`, `S`, `V`, `F`, `Q`) along with normalized row proportions (`proportion de la classe vraie`). Strong diagonal performance is achieved on `N` (42,072 true positives) and `V` (2,592 true positives), whereas minority classes experience notable misclassification toward `N`.
+
+![Metrics per Class](assets/metrics%20per%20class.png)
+
+* **Per-Class Sensitivity, Precision, and F1 (`metrics per class.png`):** Breaks down Sensitivity (Recall), Precision (PPV), and F1-score across all five classes, confirming high metrics on `N` and `V` and exposing lower recall/precision on underrepresented classes (`S`, `F`, `Q`).
+
+![Floating-Point vs INT8 FPGA F1 per Class](assets/F1%20per%20classs.png)
+
+* **Floating-Point vs. INT8 (FPGA) F1-Score (`F1 per classs.png`):** Compares per-class F1-scores between the floating-point baseline (`Flottant`) and the quantized `INT8 (FPGA)` model. The nearly identical bars demonstrate that 8-bit quantization preserves classification accuracy with minimal degradation prior to hardware deployment.
+
+## 🟦 5. Tools, Setup & Execution
 
 ### 🛠️ Stack & Environment
 * **Editor & Workflow:** VS Code with `Git` and `GitHub` for version control.
